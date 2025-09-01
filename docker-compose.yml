@@ -1,0 +1,71 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: magnum-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ''
+      MYSQL_DATABASE: magnum_bank
+      MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+
+  redis:
+    image: redis:7.2
+    container_name: magnum-redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  api-1:
+    build:
+      context: ./api-1
+    container_name: magnum-api-1
+    restart: always
+    ports:
+      - "8001:8000"
+    volumes:
+      - ./api-1:/var/www/html
+      - vendor_data:/var/www/html/vendor
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: magnum_bank
+      DB_USERNAME: root
+      DB_PASSWORD: ''
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      - mysql
+      - redis
+
+  api-2:
+    build:
+      context: ./api-2
+    container_name: magnum-api-2
+    restart: always
+    ports:
+      - "8002:8000"
+    volumes:
+      - ./api-2:/var/www/html
+      - vendor_data:/var/www/html/vendor
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: magnum_bank
+      DB_USERNAME: root
+      DB_PASSWORD: ''
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      - mysql
+      - redis
+
+volumes:
+  db_data:
+  redis_data:
+  vendor_data:
