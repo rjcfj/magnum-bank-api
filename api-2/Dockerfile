@@ -30,4 +30,4 @@ RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 EXPOSE 8000
 
 ENTRYPOINT ["docker-entrypoint.sh"]
-CMD php artisan migrate & php artisan queue:work & php artisan serve --host=0.0.0.0 --port=8000
+CMD php artisan migrate & php artisan db:seed & php artisan queue:work & php artisan serve --host=0.0.0.0 --port=8000
